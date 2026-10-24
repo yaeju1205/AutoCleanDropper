@@ -31,7 +31,7 @@ struct Schedule {
     return curr_micros - prev_micros;
   }
 
-  unsigned long reset() {
+  void reset() {
     prev_micros = curr_micros;
   }
 };
