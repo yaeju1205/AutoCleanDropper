@@ -7,20 +7,21 @@
 //
 // Baud Rate: 115200
 //
-// DISTANCE: (unsigned long)  초음파 센서가 탐지한 거리 입니다 (unit. cm)
+// DISTANCE: (float)          초음파 센서가 탐지한 거리 입니다 (unit. cm)
 // RAINFALL: (unsigned int)   가변 저항의 값입니다 (unit. 0~100)
+//
 //
 // usage in java script
 // ```js
 // const serial_data = ... // 시리얼 통신에서 값을 가져옵니다 (line 당)
 //
 // if (serial_data.startsWith("DISTANCE:")) {
-//   const distance = serial_data.substring(8);
+//   const distance = Number(serial_data.substring(8));
 //   console.log(`DISTANCE: ${distance}`)
 // }
 //
 // if (serial_data.startsWith("RAINFALL")) {
-//   const rainfall = serial_data.substring(8);
+//   const rainfall = Number(serial_data.substring(8));
 //   console.log(`RAINFALL: ${rainfall}`)
 // }
 // ```
@@ -91,8 +92,8 @@ void loop() {
     }
   }
 
-  unsigned int rainfall_data = analogRead(POT_PIN);
-  unsigned int rainfall = map(rainfall_data, 0, 100);
+  unsigned int rainfall_data = analogRead(POT_PIN);   // row data (0~1023)
+  unsigned int rainfall = map(rainfall_data, 0, 100); // data (0~100)
 
   Serial.print("RAINFALL:");
   Serial.println(rainfall);
