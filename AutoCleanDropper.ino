@@ -1,5 +1,29 @@
-// OSSW Debug 1 팀 (오소리나리)A
+// OSSW Debug 1 팀 (오소리나리)
 // 팀원들과 심사를 위한 comment(주석)
+//
+//
+// p5js 만지는 사람에게
+// 아두이노 Serial 통신 규격
+//
+// Baud Rate: 115200
+//
+// DISTANCE: (unsigned long)
+// RAINFALL: (int)
+//
+// usage in java script
+// ```js
+// const serial_data = ... // 시리얼 통신에서 값을 가져옵니다 (line 당)
+//
+// if (serial_data.startsWith("DISTANCE:")) {
+//   const distance = serial_data.substring(8);
+//   console.log(`DISTANCE: ${distance}`)
+// }
+//
+// if (serial_data.startsWith("RAINFALL")) {
+//   const rainfall = serial_data.substring(8);
+//   console.log(`RAINFALL: ${rainfall}`)
+// }
+// ```
 
 #include <Servo.h>
 
