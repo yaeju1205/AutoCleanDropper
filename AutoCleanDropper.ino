@@ -7,8 +7,8 @@
 //
 // Baud Rate: 115200
 //
-// DISTANCE: (unsigned long)
-// RAINFALL: (int)
+// DISTANCE: (unsigned long)  초음파 센서가 탐지한 거리 입니다 (unit. cm)
+// RAINFALL: (unsigned int)   가변 저항의 값입니다 (unit. 0~100)
 //
 // usage in java script
 // ```js
@@ -91,7 +91,8 @@ void loop() {
     }
   }
 
-  int rainfall = analogRead(POT_PIN);
+  unsigned int rainfall_data = analogRead(POT_PIN);
+  unsigned int rainfall = map(rainfall_data, 0, 100);
 
   Serial.print("RAINFALL:");
   Serial.println(rainfall);
