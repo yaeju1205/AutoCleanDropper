@@ -60,7 +60,7 @@ void setup() {
   gate.write(0);
 }
 
-unsigned int prev_pushed = 0;
+unsigned int loop_count = 0;
 
 void loop() {
   unsigned int rainfall_data = analogRead(POT_PIN);   // row data (0~1023)
@@ -76,13 +76,30 @@ void loop() {
     analogWrite(G_PIN, 0);
     analogWrite(B_PIN, 0);
 
+    Serial.println("OPEN:");
+
     return;
   }
 
-  digitalWrite(TRIG_PIN, LOW);
-  delayMicroseconds(2);
-  digitalWrite(TRIG_PIN, HIGH);
-  delayMicroseconds(10);
+  unsigned int count = loop_count++;
+
+  if (count++ == 0)
+  {
+    digitalWrite(TRIG_PIN, LOW);
+    return;
+  }
+  else if (count == 32)
+  {
+    digitalWrite(TRIG_PIN, HIGH);
+    return;
+  }
+  else if (count < 48)
+  {
+    return;
+  }
+
+  loop_count = 0;
+
   digitalWrite(TRIG_PIN, LOW);
 
   long duration = pulseIn(ECHO_PIN, HIGH);
@@ -98,6 +115,8 @@ void loop() {
     analogWrite(R_PIN, 255);
     analogWrite(G_PIN, 0);
     analogWrite(B_PIN, 0);
+
+    Serial.println("OPEN:");
   }
   else
   {
@@ -105,5 +124,7 @@ void loop() {
     analogWrite(R_PIN, 0);
     analogWrite(G_PIN, 255);
     analogWrite(B_PIN, 0);
+
+    Serial.println("CLOSE:");
   }
 }
