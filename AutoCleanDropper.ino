@@ -36,7 +36,6 @@
 
 #define TRIG_PIN 2
 #define ECHO_PIN 3
-#define BUTTON_PIN 4
 #define SERVO_PIN 6
 #define R_PIN 9
 #define G_PIN 10
@@ -51,8 +50,6 @@ void setup() {
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
 
-  pinMode(BUTTON_PIN, INPUT_PULLUP);
-
   pinMode(R_PIN, OUTPUT);
   pinMode(G_PIN, OUTPUT);
   pinMode(B_PIN, OUTPUT);
@@ -66,6 +63,24 @@ void setup() {
 unsigned int prev_pushed = 0;
 
 void loop() {
+  unsigned int rainfall_data = analogRead(POT_PIN);   // row data (0~1023)
+  unsigned int rainfall = map(rainfall_data, 0, 1023, 0, 100); // data (0~100)
+
+  Serial.print("RAINFALL:");
+  Serial.println(rainfall);
+
+  if (rainfall > 50)
+  {
+    gate.write(90);
+    analogWrite(R_PIN, 255);
+    analogWrite(G_PIN, 0);
+    analogWrite(B_PIN, 0);
+
+    return;
+  }
+
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
   digitalWrite(TRIG_PIN, HIGH);
   delayMicroseconds(10);
   digitalWrite(TRIG_PIN, LOW);
@@ -91,18 +106,4 @@ void loop() {
     analogWrite(G_PIN, 255);
     analogWrite(B_PIN, 0);
   }
-
-  unsigned int rainfall_data = analogRead(POT_PIN);   // row data (0~1023)
-  unsigned int rainfall = map(rainfall_data, 0, 1023, 0, 100); // data (0~100)
-
-  Serial.print("RAINFALL:");
-  Serial.println(rainfall);
-
-  unsigned int pushed = digitalRead(BUTTON_PIN);
-
-  if (pushed && !prev_pushed) {
-    Serial.println("CHANGEMODE:");
-  }
-
-  prev_pushed = pushed;
 }
