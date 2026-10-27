@@ -52,7 +52,7 @@ void setup() {
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
 
-  pinMode(BUTTON_PIN, INPUT);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
 
   pinMode(R_PIN, OUTPUT);
   pinMode(G_PIN, OUTPUT);
@@ -65,23 +65,34 @@ void setup() {
 }
 
 unsigned int loop_count = 0;
-unsigned int next_waited = 1024;
+unsigned int open_waited = 524;
+unsigned int next_waited = open_waited;
 
 unsigned int booted = 0;
+unsigned int prev_button_pushed = 0;
 
 void loop() {
-  int button_pushed = digitalRead(BUTTON_PIN);
-  if (!booted && !button_pushed)
+  int button_pushed = !digitalRead(BUTTON_PIN);
+
+  if (button_pushed)
   {
-    return;
-  }
-  else if (button_pushed)
-  {
+    if (prev_button_pushed)
+    {
+      return;
+    }
+
     analogWrite(R_PIN, 0);
     analogWrite(G_PIN, 0);
     analogWrite(B_PIN, 0);
 
     booted = !booted;
+  }
+
+  prev_button_pushed = button_pushed;
+
+  if (!booted)
+  {
+    return;
   }
 
   unsigned int rainfall_data = analogRead(POT_PIN);   // row data (0~1023)
@@ -139,7 +150,7 @@ void loop() {
 
     Serial.println("OPEN:");
 
-    next_waited = 1024;
+    next_waited = open_waited;
   }
   else
   {
