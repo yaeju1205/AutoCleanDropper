@@ -1,3 +1,5 @@
+// Last editing 10/26 (정선우)
+//
 // OSSW Debug 1 팀 (오소리나리)
 // 팀원들과 심사를 위한 comment(주석)
 //
@@ -24,13 +26,21 @@
 //   const rainfall = Number(serial_data.substring(8));
 //   console.log(`RAINFALL: ${rainfall}`)
 // }
+//
+// if (serial_data.startsWith("CHANGEMODE")) {
+//   console.log("CHAGNEMODE")
+// }
 // ```
 
 #include <Servo.h>
 
 #define TRIG_PIN 2
 #define ECHO_PIN 3
-#define SERVO_PIN 9
+#define BUTTON_PIN 4
+#define SERVO_PIN 6
+#define R_PIN 9
+#define G_PIN 10
+#define B_PIN 11
 #define POT_PIN A0
 
 Servo gate;
@@ -41,60 +51,58 @@ void setup() {
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
 
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+
+  pinMode(R_PIN, OUTPUT);
+  pinMode(G_PIN, OUTPUT);
+  pinMode(B_PIN, OUTPUT);
+
   digitalWrite(TRIG_PIN, LOW);
 
   gate.attach(SERVO_PIN);
   gate.write(0);
 }
 
-unsigned long curr_micros = 0;
-
-struct Schedule {
-  unsigned long prev_micros = 0;
-
-  unsigned long time() {
-    return curr_micros - prev_micros;
-  }
-
-  void reset() {
-    prev_micros = curr_micros;
-  }
-};
-
-Schedule us_schedule;
+unsigned int prev_pushed = 0;
 
 void loop() {
-  curr_micros = micros();
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
 
-  if (us_schedule.time() < 8)
+  long duration = pulseIn(ECHO_PIN, HIGH);
+
+  float distance = duration * 0.034 / 2; 
+
+  Serial.print("DISTANCE:");
+  Serial.println(distance);
+
+  if (distance > 0 && distance < 10)
   {
-    digitalWrite(TRIG_PIN, HIGH);
+    gate.write(90);
+    analogWrite(R_PIN, 255);
+    analogWrite(G_PIN, 255);
+    analogWrite(B_PIN, 255);
   }
-  else if (us_schedule.time() > 16)
+  else
   {
-    digitalWrite(TRIG_PIN, LOW);
-    us_schedule.reset();
-
-    long duration = pulseIn(ECHO_PIN, HIGH);
-
-    float distance = duration * 0.034 / 2; 
-
-    Serial.print("DISTANCE:");
-    Serial.println(distance);
-
-    if (distance > 0 && distance < 10)
-    {
-      gate.write(90);
-    }
-    else
-    {
-      gate.write(0);
-    }
+    gate.write(0);
+    analogWrite(R_PIN, 0);
+    analogWrite(G_PIN, 0);
+    analogWrite(B_PIN, 0);
   }
 
   unsigned int rainfall_data = analogRead(POT_PIN);   // row data (0~1023)
-  unsigned int rainfall = map(rainfall_data, 0, 100); // data (0~100)
+  unsigned int rainfall = map(rainfall_data, 0, 1023, 0, 100); // data (0~100)
 
   Serial.print("RAINFALL:");
   Serial.println(rainfall);
+
+  unsigned int pushed = digitalRead(BUTTON_PIN);
+
+  if (pushed && !prev_pushed) {
+    Serial.println("CHANGEMODE:");
+  }
+
+  prev_pushed = pushed;
 }

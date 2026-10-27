@@ -1,1 +1,1 @@
-arduino-cli monitor -p /dev/cu.usbmodem12301 -c baudrate=115200
+arduino-cli monitor -p /dev/cu.usbmodem12401 -c baudrate=115200
