@@ -81,14 +81,14 @@ void loop() {
   {
     gate.write(90);
     analogWrite(R_PIN, 255);
-    analogWrite(G_PIN, 255);
-    analogWrite(B_PIN, 255);
+    analogWrite(G_PIN, 0);
+    analogWrite(B_PIN, 0);
   }
   else
   {
     gate.write(0);
     analogWrite(R_PIN, 0);
-    analogWrite(G_PIN, 0);
+    analogWrite(G_PIN, 255);
     analogWrite(B_PIN, 0);
   }
 
