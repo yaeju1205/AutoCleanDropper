@@ -1,4 +1,4 @@
-// Last editing 10/26 (정선우)
+// Last editing 10/27 (정선우)
 //
 // OSSW Debug 1 팀 (오소리나리)
 // 팀원들과 심사를 위한 comment(주석)
@@ -11,6 +11,7 @@
 //
 // DISTANCE: (float)          초음파 센서가 탐지한 거리 입니다 (unit. cm)
 // RAINFALL: (unsigned int)   가변 저항의 값입니다 (unit. 0~100)
+// OPEN:                      하수구가 열리는 신호입니다
 //
 //
 // usage in java script
@@ -22,13 +23,13 @@
 //   console.log(`DISTANCE: ${distance}`)
 // }
 //
-// if (serial_data.startsWith("RAINFALL")) {
+// if (serial_data.startsWith("RAINFALL:")) {
 //   const rainfall = Number(serial_data.substring(8));
 //   console.log(`RAINFALL: ${rainfall}`)
 // }
 //
-// if (serial_data.startsWith("CHANGEMODE")) {
-//   console.log("CHAGNEMODE")
+// if (serial_data.startsWith("OPEN:")) {
+//   console.log("OPEN")
 // }
 // ```
 
