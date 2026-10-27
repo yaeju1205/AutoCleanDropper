@@ -37,6 +37,7 @@
 
 #define TRIG_PIN 2
 #define ECHO_PIN 3
+#define BUTTON_PIN 4
 #define SERVO_PIN 6
 #define R_PIN 9
 #define G_PIN 10
@@ -51,6 +52,8 @@ void setup() {
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
 
+  pinMode(BUTTON_PIN, INPUT);
+
   pinMode(R_PIN, OUTPUT);
   pinMode(G_PIN, OUTPUT);
   pinMode(B_PIN, OUTPUT);
@@ -62,8 +65,25 @@ void setup() {
 }
 
 unsigned int loop_count = 0;
+unsigned int next_waited = 1024;
+
+unsigned int booted = 0;
 
 void loop() {
+  int button_pushed = digitalRead(BUTTON_PIN);
+  if (!booted && !button_pushed)
+  {
+    return;
+  }
+  else if (button_pushed)
+  {
+    analogWrite(R_PIN, 0);
+    analogWrite(G_PIN, 0);
+    analogWrite(B_PIN, 0);
+
+    booted = !booted;
+  }
+
   unsigned int rainfall_data = analogRead(POT_PIN);   // row data (0~1023)
   unsigned int rainfall = map(rainfall_data, 0, 1023, 0, 100); // data (0~100)
 
@@ -94,7 +114,7 @@ void loop() {
     digitalWrite(TRIG_PIN, HIGH);
     return;
   }
-  else if (count < 48)
+  else if (count < next_waited)
   {
     return;
   }
@@ -118,6 +138,8 @@ void loop() {
     analogWrite(B_PIN, 0);
 
     Serial.println("OPEN:");
+
+    next_waited = 1024;
   }
   else
   {
@@ -127,5 +149,7 @@ void loop() {
     analogWrite(B_PIN, 0);
 
     Serial.println("CLOSE:");
+
+    next_waited = 256;
   }
 }
